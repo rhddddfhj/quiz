@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Types Quiz</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#87ceeb,#eaf7ff);
+    margin:0;
+    padding:20px;
+    color:#003366;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:#fff;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 8px 24px rgba(0,0,0,.15);
+}
+
+h1{text-align:center}
+
+.question{
+    border-bottom:1px solid #d9e6f2;
+    padding:18px 0;
+}
+
+label{
+    display:block;
+    padding:6px 0;
+    cursor:pointer;
+}
+
+button{
+    padding:14px 28px;
+    border:none;
+    border-radius:10px;
+    color:#fff;
+    font-size:18px;
+    cursor:pointer;
+}
+
+#submitBtn{
+    background:#0078d4;
+    margin-top:20px;
+}
+
+#resultCard{
+    display:none;
+    margin-top:30px;
+    padding:30px;
+    text-align:center;
+    border:4px solid #003366;
+    border-radius:16px;
+    background:#f5fbff;
+}
+
+#gradeText{
+    font-size:60px;
+    font-weight:bold;
+}
+
+#printBtn{
+    background:#28a745;
+}
+
+@media print{
+    body *{visibility:hidden}
+
+    #resultCard,#resultCard *{
+        visibility:visible;
+    }
+
+    #resultCard{
+        position:absolute;
+        top:0;
+        left:0;
+        width:100%;
+        border:none;
+        box-shadow:none;
+    }
+
+    #printBtn{
+        display:none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>✈️ Aircraft Types Quiz (50 Questions)</h1>
+
+    <form id="quizForm"></form>
+
+    <button id="submitBtn">Submit Quiz</button>
+
+    <div id="resultCard">
+        <h2>Aircraft Types Quiz Certificate</h2>
+        <p id="scoreText"></p>
+        <div id="gradeText"></div>
+        <p id="messageText"></p>
+        <button id="printBtn" onclick="window.print()">Print Results</button>
+    </div>
+</div>
+
+<script>
+const questionBank = [
+{question:"Which type of aircraft is primarily used to carry passengers on scheduled routes?",options:["Cargo plane","Airliner","Glider","Fighter jet"],answer:"Airliner"},
+{question:"Which aircraft relies on air currents and has no engine?",options:["Helicopter","Glider","Seaplane","Cargo plane"],answer:"Glider"},
+{question:"Which aircraft is designed to transport goods and freight?",options:["Trainer aircraft","Cargo plane","Fighter jet","Airliner"],answer:"Cargo plane"},
+{question:"Which type of aircraft can take off and land on water?",options:["Airliner","Seaplane","Glider","Fighter jet"],answer:"Seaplane"},
+{question:"Which aircraft is designed primarily for air combat?",options:["Cargo plane","Trainer aircraft","Fighter jet","Airliner"],answer:"Fighter jet"},
+{question:"Which aircraft is mainly used for pilot instruction?",options:["Trainer aircraft","Bomber","Airliner","Glider"],answer:"Trainer aircraft"},
+{question:"Which aircraft is used to drop water on wildfires?",options:["Air tanker","Private jet","Glider","Bomber"],answer:"Air tanker"},
+{question:"Which aircraft is specifically designed to carry military troops and equipment?",options:["Military transport aircraft","Fighter jet","Glider","Airliner"],answer:"Military transport aircraft"},
+{question:"Which type of aircraft commonly has rotating blades instead of fixed wings?",options:["Helicopter","Seaplane","Cargo plane","Airliner"],answer:"Helicopter"},
+{question:"Which aircraft is designed to drop bombs on targets?",options:["Bomber","Trainer aircraft","Private jet","Glider"],answer:"Bomber"},
+{question:"Which aircraft is usually owned by businesses or individuals for private travel?",options:["Cargo plane","Private jet","Fighter jet","Glider"],answer:"Private jet"},
+{question:"Which aircraft is designed to spray crops?",options:["Crop duster","Airliner","Bomber","Trainer aircraft"],answer:"Crop duster"},
+{question:"Which aircraft can hover in one place?",options:["Glider","Helicopter","Airliner","Cargo plane"],answer:"Helicopter"},
+{question:"Which aircraft carries vehicles and supplies during military operations?",options:["Military transport aircraft","Fighter jet","Seaplane","Trainer aircraft"],answer:"Military transport aircraft"},
+{question:"Which aircraft often uses floats or pontoons?",options:["Seaplane","Bomber","Private jet","Cargo plane"],answer:"Seaplane"},
+{question:"Which aircraft is designed for long-distance passenger travel?",options:["Airliner","Crop duster","Glider","Trainer aircraft"],answer:"Airliner"},
+{question:"Which aircraft is used in aerobatic displays?",options:["Aerobatic aircraft","Cargo plane","Airliner","Bomber"],answer:"Aerobatic aircraft"},
+{question:"Which aircraft is designed to avoid radar detection?",options:["Stealth aircraft","Glider","Seaplane","Trainer aircraft"],answer:"Stealth aircraft"},
+{question:"Which aircraft is used for medical emergencies?",options:["Air ambulance","Bomber","Private jet","Glider"],answer:"Air ambulance"},
+{question:"Which aircraft often carries scientific equipment for weather research?",options:["Research aircraft","Fighter jet","Crop duster","Trainer aircraft"],answer:"Research aircraft"},
+{question:"Which aircraft can take off and land vertically?",options:["VTOL aircraft","Cargo plane","Glider","Airliner"],answer:"VTOL aircraft"},
+{question:"Which aircraft is used for recreational flying with minimal weight?",options:["Microlight","Bomber","Cargo plane","Airliner"],answer:"Microlight"},
+{question:"Which aircraft is commonly used for skydiving operations?",options:["Jump plane","Fighter jet","Seaplane","Glider"],answer:"Jump plane"},
+{question:"Which aircraft refuels other aircraft in flight?",options:["Tanker aircraft","Bomber","Private jet","Trainer aircraft"],answer:"Tanker aircraft"},
+{question:"Which aircraft is designed to monitor enemy activity?",options:["Reconnaissance aircraft","Cargo plane","Glider","Airliner"],answer:"Reconnaissance aircraft"},
+{question:"Which aircraft is commonly used by police forces for observation?",options:["Surveillance aircraft","Bomber","Cargo plane","Private jet"],answer:"Surveillance aircraft"},
+{question:"Which aircraft is designed for aircraft carrier operations?",options:["Carrier-based aircraft","Glider","Cargo plane","Seaplane"],answer:"Carrier-based aircraft"},
+{question:"Which aircraft is powered by propellers rather than jet engines?",options:["Turboprop aircraft","Stealth aircraft","Bomber","Private jet"],answer:"Turboprop aircraft"},
+{question:"Which aircraft carries oversized cargo?",options:["Heavy-lift cargo aircraft","Trainer aircraft","Fighter jet","Microlight"],answer:"Heavy-lift cargo aircraft"},
+{question:"Which aircraft is commonly used for short regional flights?",options:["Regional airliner","Bomber","Crop duster","Glider"],answer:"Regional airliner"},
+{question:"Which aircraft is designed to fly faster than the speed of sound?",options:["Supersonic aircraft","Glider","Seaplane","Cargo plane"],answer:"Supersonic aircraft"},
+{question:"Which aircraft is designed to carry VIPs and government leaders?",options:["Executive jet","Cargo plane","Bomber","Crop duster"],answer:"Executive jet"},
+{question:"Which aircraft is commonly used for aerial photography?",options:["Survey aircraft","Fighter jet","Glider","Airliner"],answer:"Survey aircraft"},
+{question:"Which aircraft is used to train military pilots?",options:["Military trainer","Airliner","Cargo plane","Glider"],answer:"Military trainer"},
+{question:"Which aircraft uses an unpowered rotor for lift?",options:["Gyrocopter","Seaplane","Private jet","Bomber"],answer:"Gyrocopter"},
+{question:"Which aircraft is designed to collect weather data during storms?",options:["Research aircraft","Cargo plane","Trainer aircraft","Microlight"],answer:"Research aircraft"},
+{question:"Which aircraft can fly without a pilot on board?",options:["Drone","Glider","Airliner","Turboprop aircraft"],answer:"Drone"},
+{question:"Which aircraft is often used for high-altitude spying missions?",options:["Reconnaissance aircraft","Cargo plane","Microlight","Trainer aircraft"],answer:"Reconnaissance aircraft"},
+{question:"Which aircraft is often used for search and rescue missions?",options:["Rescue helicopter","Bomber","Private jet","Glider"],answer:"Rescue helicopter"},
+{question:"Which aircraft can transport passengers between islands using water runways?",options:["Seaplane","Regional airliner","Cargo plane","Glider"],answer:"Seaplane"},
+{question:"Which aircraft is most associated with stunt flying competitions?",options:["Aerobatic aircraft","Airliner","Cargo plane","Tanker aircraft"],answer:"Aerobatic aircraft"},
+{question:"Which aircraft is designed to carry heavy military equipment?",options:["Heavy-lift cargo aircraft","Trainer aircraft","Fighter jet","Microlight"],answer:"Heavy-lift cargo aircraft"},
+{question:"Which aircraft is designed to detect submarines?",options:["Maritime patrol aircraft","Private jet","Glider","Crop duster"],answer:"Maritime patrol aircraft"},
+{question:"Which aircraft is used to inspect pipelines and power lines?",options:["Survey aircraft","Bomber","Airliner","Cargo plane"],answer:"Survey aircraft"},
+{question:"Which aircraft changes engine thrust direction for vertical take-off?",options:["VTOL aircraft","Regional airliner","Glider","Cargo plane"],answer:"VTOL aircraft"},
+{question:"Which aircraft is designed for one or two people flying for leisure?",options:["Microlight","Airliner","Bomber","Cargo plane"],answer:"Microlight"},
+{question:"Which aircraft is commonly used for package delivery without a pilot?",options:["Drone","Private jet","Glider","Trainer aircraft"],answer:"Drone"},
+{question:"Which aircraft patrols coastlines and oceans?",options:["Maritime patrol aircraft","Crop duster","Airliner","Glider"],answer:"Maritime patrol aircraft"},
+{question:"Which aircraft carries large numbers of passengers over long distances?",options:["Airliner","Gyrocopter","Crop duster","Trainer aircraft"],answer:"Airliner"},
+{question:"Which aircraft is commonly used to transport patients between hospitals?",options:["Air ambulance","Cargo plane","Bomber","Fighter jet"],answer:"Air ambulance"},
+{question:"Which aircraft is designed specifically for moving packages and parcels?",options:["Cargo plane","Glider","Trainer aircraft","Seaplane"],answer:"Cargo plane"}
+];
+
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+    return array;
+}
+
+function getGrade(score){
+    if(score>=46)return "A*";
+    if(score>=41)return "A";
+    if(score>=37)return "B";
+    if(score>=30)return "C";
+    if(score>=10)return "D";
+    return "U";
+}
+
+shuffle(questionBank);
+
+const quizForm=document.getElementById("quizForm");
+
+questionBank.forEach((q,index)=>{
+    const options=shuffle([...q.options]);
+
+    const div=document.createElement("div");
+    div.className="question";
+
+    let html=`<h3>${index+1}. ${q.question}</h3>`;
+
+    options.forEach(option=>{
+        html+=`
+        <label>
+            <input type="radio" name="q${index}" value="${option}">
+            ${option}
+        </label>`;
+    });
+
+    div.innerHTML=html;
+    quizForm.appendChild(div);
+});
+
+document.getElementById("submitBtn").addEventListener("click",()=>{
+
+    let score=0;
+
+    questionBank.forEach((q,index)=>{
+        const selected=document.querySelector(`input[name="q${index}"]:checked`);
+
+        if(selected && selected.value===q.answer){
+            score++;
+        }
+    });
+
+    const grade=getGrade(score);
+
+    document.getElementById("scoreText").textContent=`Well done! You scored ${score}/50`;
+    document.getElementById("gradeText").textContent=`Grade: ${grade}`;
+    document.getElementById("messageText").textContent="You have completed the Aircraft Types Quiz.";
+    document.getElementById("resultCard").style.display="block";
+
+    document.querySelectorAll("input[type='radio']").forEach(input=>{
+        input.disabled=true;
+    });
+
+    const btn=document.getElementById("submitBtn");
+    btn.disabled=true;
+    btn.textContent="Quiz Completed";
+});
+</script>
+
+</body>
+</html>
